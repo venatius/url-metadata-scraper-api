@@ -1,0 +1,71 @@
+openapi: 3.0.0
+info:
+  title: URL Metadata Scraper API
+  description: An API to extract structured meta tags, OpenGraph data, and Twitter cards from any URL.
+  version: 1.0.0
+servers:
+  - url: https://your-deployed-url.com
+    description: Production Server (Update this after deployment)
+paths:
+  /health:
+    get:
+      summary: Health Check
+      description: Returns the health status of the API.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              example:
+                status: "ok"
+                version: "1.0.0"
+  /api/metadata:
+    get:
+      summary: Scrape URL Metadata
+      description: Fetches and parses a URL to return JSON metadata including Titles, Descriptions, Favicons, and Social share previews.
+      parameters:
+        - in: query
+          name: url
+          schema:
+            type: string
+          required: true
+          description: The full target URL to scrape (e.g. https://github.com)
+      responses:
+        '200':
+          description: Successful metadata extraction
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  url:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      title:
+                        type: string
+                      description:
+                        type: string
+                      favicon:
+                        type: string
+                      openGraph:
+                        type: object
+                      twitter:
+                        type: object
+        '400':
+          description: Missing or invalid URL parameter
+        '403':
+          description: Missing or invalid RapidAPI proxy secret
+        '500':
+          description: Server or target extraction error
+components:
+  securitySchemes:
+    RapidAPISecret:
+      type: apiKey
+      in: header
+      name: X-RapidAPI-Proxy-Secret
+security:
+  - RapidAPISecret: []
