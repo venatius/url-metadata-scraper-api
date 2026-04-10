@@ -4,7 +4,7 @@ info:
   description: An API to extract structured meta tags, OpenGraph data, and Twitter cards from any URL.
   version: 1.0.0
 servers:
-  - url: https://your-deployed-url.com
+  - url: https://url-metadata-scraper-api-production.up.railway.app
     description: Production Server (Update this after deployment)
 paths:
   /health:
