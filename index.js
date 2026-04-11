@@ -10,6 +10,8 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+// Serve the OpenAPI specification file so API marketplaces can automatically import it
+app.use('/openapi.yaml', express.static('openapi.yaml'));
 // Optional but recommended: RapidAPI Authentication Middleware
 // When selling on RapidAPI, you will provide them a base URL (e.g. https://your-server.com)
 // RapidAPI will forward client requests to your server.
@@ -24,8 +26,12 @@ const rapidApiAuth = (req, res, next) => {
     return next();
   }
 
-  // Common header that RapidAPI sets. You can customize this in RapidAPI settings.
-  const passedSecret = req.header('X-RapidAPI-Proxy-Secret');
+  // Support multiple marketplaces by checking RapidAPI, standard X-API-Key, or Authorization headers
+  let passedSecret = req.header('X-RapidAPI-Proxy-Secret') || req.header('X-API-Key') || req.header('Authorization');
+  
+  if (passedSecret && passedSecret.startsWith('Bearer ')) {
+    passedSecret = passedSecret.slice(7);
+  }
 
   if (passedSecret === RAPIDAPI_PROXY_SECRET) {
       return next();
